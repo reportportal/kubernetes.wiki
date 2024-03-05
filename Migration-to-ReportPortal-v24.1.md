@@ -1,7 +1,7 @@
 > ☝️ Before starting, ensure to create a [backup of ReportPortal](https://reportportal.io/docs)
 
 
-1. Review changes by comparing GitHub releases: [reportportal-23.2.0...reportportal-24.1.0](https://github.com/reportportal/kubernetes/compare/reportportal-23.2.0...reportportal-24.1.0)
+1. Review changes by comparing GitHub release tags: [reportportal-23.2.0...reportportal-24.1.0](https://github.com/reportportal/kubernetes/compare/reportportal-23.2.0...reportportal-24.1.0)
 2. Merge changes from [master](https://github.com/reportportal/kubernetes/tree/master) branch to your own repository or local files.
 3. Change your own `values.yaml` regarding new values and image versions. Release 24.1 changes:
    - Service API has the new [pattern analysis and immediate IA configuration](https://github.com/reportportal/kubernetes/blob/reportportal-24.1.0/reportportal/values.yaml#L122-L128) values.
