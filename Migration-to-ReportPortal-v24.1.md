@@ -22,4 +22,4 @@
    helm upgrade --install my-release reportportal/reportportal
    ```
 
-> ☝️ The previous version of the migration is located [here](https://github.com/reportportal/reportportal/wiki)
+> The previous versions of the migrations is located [here](https://github.com/reportportal/reportportal/wiki)
