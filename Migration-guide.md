@@ -9,7 +9,7 @@
 3. Change your own `values.yaml` regarding new values and image versions. Release 24.1 changes:
    - Service API has the new [pattern analysis and immediate IA configuration](https://github.com/reportportal/kubernetes/blob/reportportal-24.1.0/reportportal/values.yaml#L122-L128) values.
    - Service Jobs included a new [CRON jobs to cleaning events](https://github.com/reportportal/kubernetes/blob/reportportal-24.1.0/reportportal/values.yaml#L281-L282) values.
-   - All the ReportPortal services changed images to new 5.11.0 versions. Check in the [dockerhub](https://hub.docker.com/u/reportportal).
+   - All the ReportPortal services changed images to new `5.11.0` versions. Check the [dockerhub](https://hub.docker.com/u/reportportal).
 4. Upgrade ReportPortal using the following command:
     - Local path:
    ```bash
