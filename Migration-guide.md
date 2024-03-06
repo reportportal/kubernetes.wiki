@@ -1,6 +1,6 @@
 > ☝️ Before starting, ensure to create a [backup of ReportPortal](https://reportportal.io/docs)
 
-> The previous versions of the migrations is located [here](https://github.com/reportportal/reportportal/wiki)
+> The previous versions of the migrations are located [here](https://github.com/reportportal/reportportal/wiki)
 
 # Migration to v24.1
 
@@ -15,7 +15,7 @@
    ```bash
    helm upgrade --install my-release ./reportportal
    ```
-   - From the Helm Chart repositiry:
+   - From the Helm Chart repository:
    ```bash
    ## Add and update ReportPortal repository
    helm repo add reportportal https://reportportal.io/kubernetes
