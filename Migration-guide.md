@@ -2,7 +2,33 @@
 
 > The previous versions of the migrations are located [here](https://github.com/reportportal/reportportal/wiki)
 
-# Migration to v24.1
+# Migration to v24.2.0
+
+1. Review changes by comparing GitHub release tags: [reportportal-24.1.0...reportportal-24.2.0](https://github.com/reportportal/kubernetes/compare/reportportal-24.1.0...reportportal-24.2.0)
+2. Merge changes from [master](https://github.com/reportportal/kubernetes/tree/master) branch to your own repository or local files.
+3. Change your own `values.yaml` regarding new values and image versions. Release 24.2.0 changes:
+   - RabbitMQ now requires additional [plugins](https://github.com/reportportal/kubernetes/blob/reportportal-24.2.0/reportportal/values.yaml#L867-L871) to ensure proper functionality of ReportPortal.
+   - If you're using your own RabbitMQ instance, please upgrade your RabbitMQ Helm chart or instance to install the necessary plugins. Note that RabbitMQ **v3.12+** is required for the shovel plugin. Required Plugins:
+     - [rabbitmq_shovel](https://www.rabbitmq.com/shovel.html)
+     - [rabbitmq_shovel_management](https://www.rabbitmq.com/shovel-management.html)
+     - [rabbitmq_consistent_hash_exchange](https://github.com/rabbitmq/rabbitmq-server/blob/main/deps/rabbitmq_consistent_hash_exchange/README.md)
+   - All the ReportPortal services changed images to new versions. Check latest from the [dockerhub](https://hub.docker.com/u/reportportal). 
+4. Upgrade ReportPortal using the following command:
+    - Local path:
+   ```bash
+   helm upgrade --install my-release ./reportportal
+   ```
+   - From the Helm Chart repository:
+   ```bash
+   ## Add and update ReportPortal repository
+   helm repo add reportportal https://reportportal.io/kubernetes
+   helm repo update reportportal
+   
+
+   helm upgrade --install my-release reportportal/reportportal
+   ```
+
+# Migration to v24.1.0
 
 1. Review changes by comparing GitHub release tags: [reportportal-23.2.0...reportportal-24.1.0](https://github.com/reportportal/kubernetes/compare/reportportal-23.2.0...reportportal-24.1.0)
 2. Merge changes from [master](https://github.com/reportportal/kubernetes/tree/master) branch to your own repository or local files.
