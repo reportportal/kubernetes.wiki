@@ -7,6 +7,7 @@
 1. Review changes by comparing GitHub release tags: [reportportal-24.1.0...reportportal-24.2.0](https://github.com/reportportal/kubernetes/compare/reportportal-24.1.0...reportportal-24.2.0)
 2. Merge changes from [master](https://github.com/reportportal/kubernetes/tree/master) branch to your own repository or local files.
 3. Change your own `values.yaml` regarding new values and image versions. Release 24.2.0 changes:
+   - Service API has the new [AMQP settings](https://github.com/reportportal/kubernetes/blob/reportportal-24.2.0/reportportal/values.yaml#L165-L176) instead of `queues`.
    - RabbitMQ now requires additional [plugins](https://github.com/reportportal/kubernetes/blob/reportportal-24.2.0/reportportal/values.yaml#L867-L871) to ensure proper functionality of ReportPortal.
    - If you're using your own RabbitMQ instance, please upgrade your RabbitMQ Helm chart or instance to install the necessary plugins. Note that RabbitMQ **v3.12+** is required for the shovel plugin. Required Plugins:
      - [rabbitmq_shovel](https://www.rabbitmq.com/shovel.html)
