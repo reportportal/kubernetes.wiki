@@ -2,7 +2,7 @@
 
 > The previous versions of the migrations are located [here](https://github.com/reportportal/reportportal/wiki)
 
-# Migration to v24.2.0
+# Migration to 24.2.0
 
 1. Review changes by comparing GitHub release tags: [reportportal-24.1.0...reportportal-24.2.0](https://github.com/reportportal/kubernetes/compare/reportportal-24.1.0...reportportal-24.2.0)
 2. Merge changes from [master](https://github.com/reportportal/kubernetes/tree/master) branch to your own repository or local files.
@@ -29,7 +29,7 @@
    helm upgrade --install my-release reportportal/reportportal
    ```
 
-# Migration to v24.1.0
+# Migration to 24.1.0
 
 1. Review changes by comparing GitHub release tags: [reportportal-23.2.0...reportportal-24.1.0](https://github.com/reportportal/kubernetes/compare/reportportal-23.2.0...reportportal-24.1.0)
 2. Merge changes from [master](https://github.com/reportportal/kubernetes/tree/master) branch to your own repository or local files.
