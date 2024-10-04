@@ -22,12 +22,10 @@
    ```
    - From the Helm Chart repository:
    ```bash
-   ## Add and update ReportPortal repository
    helm repo add reportportal https://reportportal.io/kubernetes
    helm repo update reportportal
    
-
-   helm upgrade --install my-release reportportal/reportportal
+   helm upgrade my-release reportportal/reportportal
    ```
 
 # Migration to 24.1.0
@@ -46,10 +44,8 @@
    ```
    - From the Helm Chart repository:
    ```bash
-   ## Add and update ReportPortal repository
    helm repo add reportportal https://reportportal.io/kubernetes
    helm repo update reportportal
    
-
-   helm upgrade --install my-release reportportal/reportportal
+   helm upgrade my-release reportportal/reportportal
    ```
