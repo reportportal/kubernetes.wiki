@@ -5,6 +5,7 @@
 # Migration to 24.2.0
 
 1. Review changes by comparing GitHub release tags: [reportportal-24.1.0...reportportal-24.2.0](https://github.com/reportportal/kubernetes/compare/reportportal-24.1.0...reportportal-24.2.0)
+> ☝️ Please note that the double-entry values and environments have been removed from version 24.2.0
 2. Merge changes from [master](https://github.com/reportportal/kubernetes/tree/master) branch to your own repository or local files.
 3. Change your own `values.yaml` regarding new values and image versions. Release 24.2.0 changes:
    - Service API has the new [AMQP settings](https://github.com/reportportal/kubernetes/blob/reportportal-24.2.0/reportportal/values.yaml#L165-L176) instead of `queues`.
