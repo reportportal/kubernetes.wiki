@@ -10,7 +10,7 @@
 
 > The previous versions of the migrations are located [here](https://github.com/reportportal/reportportal/wiki)
 
-# Migration to 24.2.0
+# Migration to 24.2
 
 1. Review changes by comparing GitHub release tags: [reportportal-24.1.0...reportportal-24.2.0](https://github.com/reportportal/kubernetes/compare/reportportal-24.1.0...reportportal-24.2.0)
 > ☝️ Please note that the double-entry values and environments have been removed from version 24.2.0
@@ -36,7 +36,7 @@
    helm upgrade my-release reportportal/reportportal
    ```
 
-# Migration to 24.1.0
+# Migration to 24.1
 
 1. Review changes by comparing GitHub release tags: [reportportal-23.2.0...reportportal-24.1.0](https://github.com/reportportal/kubernetes/compare/reportportal-23.2.0...reportportal-24.1.0)
 2. Merge changes from [master](https://github.com/reportportal/kubernetes/tree/master) branch to your own repository or local files.
@@ -46,6 +46,23 @@
    - Service Jobs included a new [CRON jobs to cleaning events](https://github.com/reportportal/kubernetes/blob/reportportal-24.1.0/reportportal/values.yaml#L281-L282) values.
    - All the ReportPortal services changed images to new `5.11.0` versions. Check the [dockerhub](https://hub.docker.com/u/reportportal).
 4. Upgrade ReportPortal using the following command:
+    - Local path:
+   ```bash
+   helm upgrade --install my-release ./reportportal
+   ```
+   - From the Helm Chart repository:
+   ```bash
+   helm repo add reportportal https://reportportal.io/kubernetes
+   helm repo update reportportal
+   
+   helm upgrade my-release reportportal/reportportal
+   ```
+
+# Migration to 25.1
+> ☝️ Please note that chart versions and product release versions are now managed separately. [Read here](https://reportportal.io/blog/simplified-helm-chart-versioning-for-reportportal)
+
+1. Review changes by comparing GitHub release tags: [reportportal-24.1.0...reportportal-25.5.30](https://github.com/reportportal/kubernetes/compare/reportportal-24.1.0...reportportal-25.5.30)
+2. Upgrade ReportPortal using the following command:
     - Local path:
    ```bash
    helm upgrade --install my-release ./reportportal
