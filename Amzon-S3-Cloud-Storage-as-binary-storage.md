@@ -3,18 +3,6 @@ This document outlines the requirements and configuration steps to enable read/w
 1. Kubernetes on EKS (IAM Roles for Service Accounts)
 2. Docker on an EC2 instance (Instance Profile)
 
-## Table of Contents
-
-- [Requirements](#requirements)
-- [S3 Bucket](#1-s3-bucket)
-- [AWS IAM Role](#2-aws-iam-role)
-  - [Step 1: Define the Trust Policy](#step-1-define-the-trust-policy)
-  - [Step 2: Create the IAM Role](#step-2-create-the-iam-role)
-  - [Step 3: Define the Permissions Policy](#step-3-define-the-permissions-policy)
-  - [Step 4: Attach the Permissions Policy](#step-4-attach-the-permissions-policy)
-- [EKS-based Installation](#3-eks-based-installation)
-
-
 ## Requirements
 1. S3 Bucket
 2. AWS IAM roles granting S3 read/write permissions.
