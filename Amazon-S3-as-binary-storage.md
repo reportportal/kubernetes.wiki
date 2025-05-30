@@ -3,7 +3,7 @@ This document outlines the requirements and configuration steps to enable read/w
 1. Kubernetes on EKS (IAM Roles for Service Accounts)
 2. Docker on an EC2 instance (Instance Profile)
 
-## Requirements
+# Requirements
 1. S3 Bucket
 2. AWS IAM roles granting S3 read/write permissions.
 3. Kubernetes-based installation:
@@ -11,7 +11,7 @@ This document outlines the requirements and configuration steps to enable read/w
     - OIDC provider enabled for the cluster. [How to create an IAM OIDC provider for your cluster](https://docs.aws.amazon.com/eks/latest/userguide/enable-iam-roles-for-service-accounts.html).
 
 
-## 1. S3 Bucket
+# Create S3 Bucket
 
 Create an Amazon S3 bucket to store your data. Replace `my-rp-bucket` with a unique bucket name and specify the desired AWS region.
 
@@ -23,11 +23,11 @@ aws s3api create-bucket --bucket my-rp-bucket --region us-east-1
 
 Ensure that the bucket name adheres to [Amazon S3 bucket naming rules](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html).
 
-## 2. AWS IAM Role
+# Create AWS IAM Role
 
 To enable secure access to your S3 bucket, you need to create an AWS IAM role with the appropriate trust and permissions policies.
 
-### Step 1: Define the Trust Policy
+## Step 1: Define the Trust Policy
 
 The trust policy specifies which AWS service or entity is allowed to assume the role. Save the following JSON content to a file named `trust-policy.json`:
 
@@ -61,7 +61,7 @@ Replace the placeholders with the appropriate values:
 
 This trust policy ensures that only the specified Kubernetes service account can assume the IAM role via the OIDC provider.
 
-### Step 2: Create the IAM Role
+## Step 2: Create the IAM Role
 
 Use the AWS CLI to create the IAM role with  the trust policy:
 
@@ -70,7 +70,7 @@ aws iam create-role --role-name my-rp-s3-role \
     --assume-role-policy-document file://trust-policy.json
 ```
 
-### Step 3: Define the Permissions Policy
+## Step 3: Define the Permissions Policy
 
 The permissions policy specifies the actions the IAM role can perform on the S3 bucket. Save the following JSON content to a file named `s3-rw-policy.json`:
 
@@ -103,7 +103,7 @@ The permissions policy specifies the actions the IAM role can perform on the S3 
 }
 ```
 
-### Step 4: Attach the Permissions Policy
+## Step 4: Attach the Permissions Policy
 
 Attach the permissions policy to the IAM role using the AWS CLI:
 
@@ -115,7 +115,7 @@ aws iam put-role-policy --role-name my-rp-s3-role \
 
 By completing these steps, the IAM role will have the necessary permissions to interact with the specified S3 bucket securely.
 
-## 3. Kubernetes-based Installation
+# Deploy Application
 
 To grant a Kubernetes pod on EKS read/write access to S3, use IAM Roles for Service Accounts (IRSA). This approach issues temporary credentials by having the pod assume an IAM role via OIDC
 
