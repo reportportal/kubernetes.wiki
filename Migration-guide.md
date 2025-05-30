@@ -36,6 +36,8 @@
    helm upgrade my-release reportportal/reportportal
    ```
 
+---
+
 # Migration to 24.1
 
 1. Review changes by comparing GitHub release tags: [reportportal-23.2.0...reportportal-24.1.0](https://github.com/reportportal/kubernetes/compare/reportportal-23.2.0...reportportal-24.1.0)
@@ -58,7 +60,10 @@
    helm upgrade my-release reportportal/reportportal
    ```
 
+---
+
 # Migration to 25.1
+
 > ☝️ Please note that chart versions and product release versions are now managed separately. [Read here](https://reportportal.io/blog/simplified-helm-chart-versioning-for-reportportal)
 
 1. Review changes by comparing GitHub release tags: [reportportal-24.1.0...reportportal-25.5.30](https://github.com/reportportal/kubernetes/compare/reportportal-24.1.0...reportportal-25.5.30)
@@ -74,3 +79,5 @@
    
    helm upgrade my-release reportportal/reportportal
    ```
+
+---
