@@ -81,3 +81,103 @@
    ```
 
 ---
+
+# Migration to 25.1
+
+> ☝️ Please note that chart versions and product release versions are now managed separately. [Read here](https://reportportal.io/blog/simplified-helm-chart-versioning-for-reportportal)
+
+1. Review changes by comparing GitHub release tags: [reportportal-24.1.0...reportportal-25.5.30](https://github.com/reportportal/kubernetes/compare/reportportal-24.1.0...reportportal-25.5.30)
+2. Upgrade ReportPortal using the following command:
+    - Local path:
+   ```bash
+   helm upgrade --install my-release ./reportportal
+   ```
+   - From the Helm Chart repository:
+   ```bash
+   helm repo add reportportal https://reportportal.io/kubernetes
+   helm repo update reportportal
+   
+   helm upgrade my-release reportportal/reportportal
+   ```
+---
+
+# Migration to 25.1.6
+
+> ☝️ Please note that chart versions and product release versions are now managed separately. [Read here](https://reportportal.io/blog/simplified-helm-chart-versioning-for-reportportal)
+
+## Overview
+This migration guide covers upgrading to ReportPortal version 25.1.6. The migration process varies depending on your current setup and dependencies.
+
+## Migration Steps
+
+### 1. Review Changes
+Review changes by comparing GitHub release tags: [reportportal-24.1.0...reportportal-25.1.6](https://github.com/reportportal/kubernetes/compare/reportportal-25.1.0...reportportal-25.1.6)
+
+### 2. Dependency Migration
+
+#### RabbitMQ and OpenSearch
+- **No migration required** for RabbitMQ and OpenSearch dependencies
+- These services can be upgraded directly without data migration
+
+#### PostgreSQL Migration (Required)
+If you're using the built-in PostgreSQL dependency, follow these steps:
+
+1. **Create a database backup:**
+   ```bash
+   # Get the current PostgreSQL pod name
+   kubectl get pods -l app.kubernetes.io/name=postgresql
+   
+   # Create a database dump
+   kubectl exec -it <postgresql-pod-name> -- pg_dump -U postgres reportportal > reportportal_backup.sql
+   ```
+
+2. **Install PostgreSQL standalone:**
+   ```bash
+   # Add Bitnami repository if not already added
+   helm repo add bitnami https://charts.bitnami.com/bitnami
+   helm repo update
+   
+   # Install standalone PostgreSQL with the same credentials
+   # Note: PVC name will be data-postgresql-standalone-postgresql-0
+   helm install postgresql-standalone bitnami/postgresql \
+     --set auth.postgresPassword=rppassword \
+     --set auth.username=postgres \
+     --set auth.password=rppassword \
+     --set auth.database=reportportal \
+     --set primary.persistence.size=8Gi
+   ```
+
+3. **Restore the database:**
+   ```bash
+   # Get the standalone PostgreSQL pod name
+   kubectl get pods -l app.kubernetes.io/name=postgresql
+   
+   # Restore the database
+   kubectl exec -i <standalone-postgresql-pod-name> -- psql -U postgres reportportal < reportportal_backup.sql
+   ```
+
+4. **Uninstall standalone PostgreSQL (keeping volume):**
+   ```bash
+   # Uninstall PostgreSQL but keep the PVC (default behavior)
+   helm uninstall postgresql-standalone
+   
+   # Verify the PVC is still there and note the exact name
+   kubectl get pvc | grep postgresql
+   # The PVC name should be: data-postgresql-standalone-postgresql-0
+   ```
+
+5. **Install ReportPortal with external PostgreSQL:**
+   ```bash
+   # Install ReportPortal pointing to the standalone PostgreSQL PVC
+   helm install my-release ./reportportal \
+     --set postgresql.install=true \
+     --set postgresql.primary.persistence.existingClaim=data-postgresql-standalone-postgresql-0
+   ```
+
+## Important Notes
+
+- **Backup your data** before starting the migration
+- **Test the migration** in a non-production environment first
+- **Monitor the upgrade process** and check pod status after migration
+- **Verify data integrity** after the migration is complete
+
