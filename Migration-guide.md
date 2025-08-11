@@ -128,7 +128,9 @@ If you're using the built-in PostgreSQL dependency, follow these steps:
    kubectl get pods -l app.kubernetes.io/name=postgresql
    
    # Create a database dump
-   kubectl exec -it <postgresql-pod-name> -- pg_dump -U postgres reportportal > reportportal_backup.sql
+   kubectl exec -it my-release-postgresql-0 -- \
+     bash -c "PGPASSWORD='rppassword' pg_dump -U postgres reportportal" \
+     > reportportal_backup.sql
    ```
 
 2. **Install PostgreSQL standalone:**
