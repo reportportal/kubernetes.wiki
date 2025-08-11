@@ -64,25 +64,7 @@
 
 # Migration to 25.1
 
-> ☝️ Please note that chart versions and product release versions are now managed separately. [Read here](https://reportportal.io/blog/simplified-helm-chart-versioning-for-reportportal)
-
-1. Review changes by comparing GitHub release tags: [reportportal-24.1.0...reportportal-25.5.30](https://github.com/reportportal/kubernetes/compare/reportportal-24.1.0...reportportal-25.5.30)
-2. Upgrade ReportPortal using the following command:
-    - Local path:
-   ```bash
-   helm upgrade --install my-release ./reportportal
-   ```
-   - From the Helm Chart repository:
-   ```bash
-   helm repo add reportportal https://reportportal.io/kubernetes
-   helm repo update reportportal
-   
-   helm upgrade my-release reportportal/reportportal
-   ```
-
----
-
-# Migration to 25.1
+![Release 25 1](https://github.com/user-attachments/assets/bb330e6a-fc7b-4991-8002-bf82fb1cfc41)
 
 > ☝️ Please note that chart versions and product release versions are now managed separately. [Read here](https://reportportal.io/blog/simplified-helm-chart-versioning-for-reportportal)
 
@@ -102,6 +84,8 @@
 ---
 
 # Migration to 25.1.6
+
+![25 1 6](https://github.com/user-attachments/assets/3340301c-9a6c-496c-9641-d81c37225501)
 
 > ☝️ Please note that chart versions and product release versions are now managed separately. [Read here](https://reportportal.io/blog/simplified-helm-chart-versioning-for-reportportal)
 
