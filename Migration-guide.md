@@ -139,12 +139,14 @@ If you're using the built-in PostgreSQL dependency, follow these steps:
    
    # Install standalone PostgreSQL with the same credentials
    # Note: PVC name will be data-postgresql-standalone-postgresql-0
-   helm install postgresql-standalone bitnami/postgresql \
+   helm install postgresql-standalone \
      --set auth.postgresPassword=rppassword \
      --set auth.username=postgres \
      --set auth.password=rppassword \
      --set auth.database=reportportal \
-     --set primary.persistence.size=8Gi
+     --set primary.persistence.size=8Gi \
+     --version 16.7.21 \
+     bitnami/postgresql 
    ```
 
 3. **Restore the database:**
