@@ -133,7 +133,12 @@ If you're using the built-in PostgreSQL dependency, follow these steps:
      > reportportal_backup.sql
    ```
 
-2. **Install PostgreSQL standalone:**
+2. **Uninstall previous ReportPortal release:***
+   ```bash
+   helm uninstall my-release
+   ```
+
+3. **Install PostgreSQL standalone:**
    ```bash
    # Add Bitnami repository if not already added
    helm repo add bitnami https://charts.bitnami.com/bitnami
@@ -151,31 +156,35 @@ If you're using the built-in PostgreSQL dependency, follow these steps:
      bitnami/postgresql 
    ```
 
-3. **Restore the database:**
+4. **Restore the database:**
    ```bash
    # Get the standalone PostgreSQL pod name
    kubectl get pods -l app.kubernetes.io/name=postgresql
    
    # Restore the database
-   kubectl exec -i <standalone-postgresql-pod-name> -- psql -U postgres reportportal < reportportal_backup.sql
+   kubectl exec -i postgresql-standalone-0 -- \
+     bash -c "PGPASSWORD='rppassword' psql -U postgres reportportal" \
+     < reportportal_backup.sql
    ```
 
-4. **Uninstall standalone PostgreSQL (keeping volume):**
+5. **Uninstall standalone PostgreSQL (keeping volume):**
    ```bash
    # Uninstall PostgreSQL but keep the PVC (default behavior)
    helm uninstall postgresql-standalone
    
    # Verify the PVC is still there and note the exact name
-   kubectl get pvc | grep postgresql
-   # The PVC name should be: data-postgresql-standalone-postgresql-0
+   kubectl get pvc | grep standalone
+   # The PVC name should be: data-postgresql-standalone-0
    ```
 
-5. **Install ReportPortal with external PostgreSQL:**
+6. **Install ReportPortal with external PostgreSQL:**
    ```bash
    # Install ReportPortal pointing to the standalone PostgreSQL PVC
-   helm install my-release ./reportportal \
+   helm install my-release \
      --set postgresql.install=true \
-     --set postgresql.primary.persistence.existingClaim=data-postgresql-standalone-postgresql-0
+     --set postgresql.primary.persistence.existingClaim=data-postgresql-standalone-0 \
+     --version 25.8.8 \
+     reportportal/reportportal 
    ```
 
 ## Important Notes
