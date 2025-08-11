@@ -108,6 +108,8 @@
 ## Overview
 This migration guide covers upgrading to ReportPortal version 25.1.6. The migration process varies depending on your current setup and dependencies.
 
+> ⚠️ This guide applies only to installations with locally deployed dependencies; cloud or SaaS users should upgrade dependency versions according to their platform’s documentation.
+
 ## Migration Steps
 
 ### 1. Review Changes
