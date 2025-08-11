@@ -135,7 +135,7 @@ If you're using the built-in PostgreSQL dependency, follow these steps:
      > reportportal_backup.sql
    ```
 
-2. **Uninstall previous ReportPortal release:***
+2. **Uninstall previous ReportPortal release:**
    ```bash
    helm uninstall my-release
    ```
