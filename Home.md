@@ -22,8 +22,8 @@ This directory contains installation and configuration guides for ReportPortal o
 
 > **Start here** — Use these guides to migrate between ReportPortal versions before installing or upgrading.
 
-- [Migration to 25.x](Migration-v25.md)
-- [Migration to 26.x](Migration-v26.md)
+- [Migration to 25.x](https://github.com/reportportal/kubernetes/wiki/Migration-v25)
+- [Migration to 26.x](https://github.com/reportportal/kubernetes/wiki/Migration-v26)
 
 ---
 
