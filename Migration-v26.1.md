@@ -1,6 +1,6 @@
 # Migration from ReportPortal 26.0 to 26.1
 
-<img width="2400" height="832" alt="Release 16 1 Thumbnails" src="https://github.com/user-attachments/assets/e6c7f45f-a104-453b-8d0f-f31551bbc330" />
+<img alt="Release 16 1 Thumbnails" src="https://github.com/user-attachments/assets/e6c7f45f-a104-453b-8d0f-f31551bbc330" />
 
 This guide is for administrators moving a Kubernetes installation from the 26.0 chart to the 26.1 chart. Read [Breaking changes](#breaking-changes) first. The chart does not copy objects and does not rewrite paths in PostgreSQL.
 
