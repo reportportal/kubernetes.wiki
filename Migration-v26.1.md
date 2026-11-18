@@ -4,12 +4,29 @@
 
 This guide is for administrators moving a Kubernetes installation from the 26.0 chart to the 26.1 chart. Read [Breaking changes](#breaking-changes) first. The chart does not copy objects and does not rewrite paths in PostgreSQL.
 
-Pick the path that matches the storage you run today:
+## Contents
 
-| Your 26.0 install | Migration for it | Where |
+- [Pick your path](#pick-your-path)
+- [Breaking changes](#breaking-changes)
+- [What changed](#what-changed)
+  - [Where objects live](#where-objects-live)
+- [Prerequisite: update to 26.10.26 first](#prerequisite-update-to-261026-first)
+- [Option A: Bundled MinIO to bundled SeaweedFS](#option-a-bundled-minio-to-bundled-seaweedfs)
+- [Option B: Amazon S3](#option-b-amazon-s3)
+- [Option C: Other S3-compatible storage](#option-c-other-s3-compatible-storage)
+- [Safety and rollback](#safety-and-rollback)
+- [Known limits](#known-limits)
+
+## Pick your path
+
+First check the chart version of your 26.0 release with `helm list -n <namespace>`. If it is older than `26.8.12`, do the [prerequisite](#prerequisite-update-to-261026-first) first. Then pick the option that matches the storage you run today:
+
+| Your 26.0 install | What you do | Where |
 |--|--|--|
-| Bundled MinIO (`storage.type: minio`, `multi`) | Migration for bundled MinIO: uninstall 26.0, run MinIO on the kept volume, install 26.1 with bundled SeaweedFS, and copy the buckets into `rp-bucket` | [Migration steps](#migration-steps) |
-| Amazon S3 (`storage.type: s3`, `single`) | Migration for Amazon S3: change `s3` to `aws-s3`, keep `single` and the same bucket. No copy | [Migration for Amazon S3](#migrate-from-s3-amazon-s3) |
+| Chart older than `26.8.12` (Bitnami PostgreSQL and RabbitMQ, OpenSearch 2) | Update to `26.10.26` with the 26.0.x guide, then continue with one of the options below | [Prerequisite](#prerequisite-update-to-261026-first) |
+| Bundled MinIO (`storage.type: minio`, `multi`) | Uninstall 26.0, run MinIO on the kept volume, install 26.1 with bundled SeaweedFS, and copy the buckets into `rp-bucket` | [Option A](#option-a-bundled-minio-to-bundled-seaweedfs) |
+| Amazon S3 (`storage.type: s3`, `single`) | Change `s3` to `aws-s3`, keep `single` and the same bucket. No copy | [Option B](#option-b-amazon-s3) |
+| External MinIO, Ceph, or another S3 API that you run yourself | Change `minio` or `s3` to `s3-compatible`. Copy inside the store only for `multi` | [Option C](#option-c-other-s3-compatible-storage) |
 
 Day-to-day settings after the move are in [S3-Compatible Object Storage](https://github.com/reportportal/kubernetes/blob/feature/26.1/docs/s3-compatible-storage.md). The Amazon S3 role, bucket, and IRSA annotation are in [S3 Storage on EKS](https://github.com/reportportal/kubernetes/blob/feature/26.1/docs/s3-storage-eks.md).
 
@@ -17,13 +34,13 @@ Day-to-day settings after the move are in [S3-Compatible Object Storage](https:/
 
 Read this section before you change anything. Each item can make existing files unreachable or stop the release from upgrading.
 
-1. **Bundled MinIO is removed.** The 26.1 chart has no `minio` sub-chart. `helm upgrade` deletes the MinIO Deployment, Service, and Secret of the release. The volume (PVC `<release>-minio`) is kept, but nothing serves it any more. A `helm upgrade` with default values also installs an empty bundled SeaweedFS and points the services at it. Do not run a plain `helm upgrade`. Follow [Migration steps](#migration-steps).
+1. **Bundled MinIO is removed.** The 26.1 chart has no `minio` sub-chart. `helm upgrade` deletes the MinIO Deployment, Service, and Secret of the release. The volume (PVC `<release>-minio`) is kept, but nothing serves it any more. A `helm upgrade` with default values also installs an empty bundled SeaweedFS and points the services at it. Do not run a plain `helm upgrade`. Follow [Option A](#option-a-bundled-minio-to-bundled-seaweedfs).
 2. **The `multi` object layout changed.** In 26.0, `multi` means one bucket per project (`prj-<projectId>`). In 26.1, `multi` keeps the same names but as folders inside the default bucket (`rp-bucket/prj-<projectId>/…`). 26.1 does not read the 26.0 buckets. Existing data must be copied into the new layout. See [What changed](#what-changed).
 3. **`storage.type: minio` and `storage.type: s3` are rejected.** Use `s3-compatible` (MinIO, SeaweedFS, and other S3 APIs) or `aws-s3`. The chart fails at render time with a message that names the replacement.
 4. **The default `storage.secretkey` changed from `miniopassword` to `rppassword`.** The new bundled SeaweedFS can use the new default keys. If you set your own `storage.accesskey` and `storage.secretkey`, also set `seaweedfs.s3.credentials.admin.accessKey` and `secretKey`. Otherwise the services fail with `SignatureDoesNotMatch`.
 5. **`storage.endpoint` must be a host name.** A value that starts with `http://` or `https://` fails at render time. Use `storage.ssl` and `storage.port` for the scheme and port.
 6. **The superadmin login changes.** In 26.1 the built-in `superadmin` account is renamed to `admin@reportportal.internal`. Sign in with the new name. Scripts that use `superadmin` as the login must change too.
-7. **Start from the latest 26.0 chart (`26.10.26`).** Charts older than `26.8.12` use Bitnami PostgreSQL and RabbitMQ. They cannot move to 26.1 directly (an upgrade fails with `updates to statefulset spec ... are forbidden`). Upgrade to `26.10.26` first.
+7. **Start from the latest 26.0 chart (`26.10.26`).** Charts older than `26.8.12` use Bitnami PostgreSQL and RabbitMQ. They cannot move to 26.1 directly (an upgrade fails with `updates to statefulset spec ... are forbidden`). Upgrade to `26.10.26` first. See the [prerequisite](#prerequisite-update-to-261026-first).
 
 Compared releases:
 
@@ -36,8 +53,6 @@ Compared releases:
 | `storage.bucket.type` | `multi` | `multi` (default), but the layout changed. `single` is also supported |
 | Default secret key | `miniopassword` | `rppassword` |
 
-The chart does not copy objects and does not rewrite paths in PostgreSQL. Day-to-day storage settings after the upgrade are in [S3-Compatible Object Storage](https://github.com/reportportal/kubernetes/blob/feature/26.1/docs/s3-compatible-storage.md). Amazon S3 is in [S3 Storage on EKS](https://github.com/reportportal/kubernetes/blob/feature/26.1/docs/s3-storage-eks.md
-
 ## What changed
 
 `service-api`, `service-jobs`, and `service-auto-analyzer` use [Apache OpenDAL](https://opendal.apache.org/) and accept only `s3-compatible`, `aws-s3`, and `filesystem`.
@@ -48,7 +63,7 @@ The chart does not copy objects and does not rewrite paths in PostgreSQL. Day-to
 | `storage.type: s3` | `storage.type: aws-s3` |
 | `storage.type: filesystem` | unchanged |
 
-The standalone UAT (authorization) service is removed in 26.1. `service-api` takes over its work, so the release has no `-uat` Deployment and the token endpoint moves from `/uat/sso/oauth/token` to `/api/sso/oauth/token`. See step 9 of the [migration steps](#migration-steps).
+The standalone UAT (authorization) service is removed in 26.1. `service-api` takes over its work, so the release has no `-uat` Deployment and the token endpoint moves from `/uat/sso/oauth/token` to `/api/sso/oauth/token`. See step 9 of [Option A](#option-a-bundled-minio-to-bundled-seaweedfs).
 
 `storage.endpoint` is a host name. The chart adds `http://` or `https://` from `storage.ssl`, and adds `storage.port` only when you set it. An empty endpoint with `seaweedfs.install: true` points at `<release>-seaweedfs-all-in-one.<namespace>.svc:8333`.
 
@@ -94,7 +109,13 @@ The chart does not move existing model files.
 The integration salt is the one object you must not lose. If the API does not find it, it generates a new one and existing integration secrets in the database can no longer be decrypted. In `multi` mode it is read from `<bucketMultiPrefix><bucketMultiSaltName>/secret-integration-salt` (default `prj-keystore/secret-integration-salt`) in the default bucket.
 
 
-## Migration steps
+## Prerequisite: update to 26.10.26 first
+
+Update to chart `26.10.26` (ReportPortal 26.0.7) before you start. Charts older than `26.8.12` use Bitnami PostgreSQL and RabbitMQ and OpenSearch 2. They need a dump and restore of PostgreSQL, so they cannot move to 26.1 directly. Follow the [Migration to 26.0.x](https://github.com/reportportal/kubernetes/wiki/Migration-v26) guide. It has downtime.
+
+Check your version with `helm list -n <namespace>`. If the chart is `26.8.12` or newer, go to your option.
+
+## Option A: Bundled MinIO to bundled SeaweedFS
 
 The procedure has downtime. You uninstall the 26.0 release, run MinIO from the kept volume only as the copy source, install 26.1 with the bundled SeaweedFS, and copy the objects into it.
 
@@ -229,11 +250,9 @@ kubectl rollout status deployment/<release>-reportportal-api -n <namespace>
    - the plugins page loads. The copy leaves the old and the new plugin jar versions side by side
    - the analyzer works. The chart does not move analyzer models, and they can be retrained
 
-   You can also compare one database path with the object. See [Check a path in the database](#check-a-path-in-the-database).
-
 11. **Clean up later.** The `minio` release and its volume stay as the rollback copy. After you are sure, remove the release with `helm uninstall minio -n <namespace>`. The volume `<release>-minio` is kept until you delete it.
 
-### Migrate from S3 (Amazon S3)
+## Option B: Amazon S3
 
 Use this when 26.0 used `storage.type: s3` with `storage.bucket.type: single`. The bucket and the layout stay the same, so there is no copy, no MinIO, and no uninstall. Creating the bucket, the IAM role, and the IRSA annotation is described in [S3 Storage on EKS](https://github.com/reportportal/kubernetes/blob/feature/26.1/docs/s3-storage-eks.md). Keep the role you already use.
 
@@ -282,7 +301,72 @@ helm upgrade <release> ./reportportal -n <namespace> -f values-26.1-s3.yaml
 
 5. **Check.** Wait until the API pod is Ready, then confirm that an attachment from 26.0 opens, and that the connection test of an existing integration works.
 
-## Safety
+## Option C: Other S3-compatible storage
+
+Use this when you run the object store yourself and keep it: external MinIO, Ceph RGW, or another S3 API (26.0 `storage.type: minio`, or `s3` with a custom endpoint). The store stays where it is. You change the values, and for `multi` you copy inside the store. Do not install SeaweedFS.
+
+1. **Back up** the PostgreSQL database, and save your settings.
+
+```bash
+helm get values <release> -n <namespace> --all > values-26.0.yaml
+```
+
+2. **Prepare the 26.1 values file.** In `values-26.0.yaml` set the type, the endpoint, and `seaweedfs.install: false`, and delete the `minio:` block. Keep the keys and bucket settings.
+
+```yaml
+storage:
+  type: s3-compatible
+  endpoint: "s3.example.com"   # host name only, no http:// or https://
+  ssl: true
+  port: 443
+  region: ""
+  accesskey: <access-key>
+  secretkey: <secret-key>
+  bucket:
+    type: multi                # the type you used in 26.0
+    bucketDefaultName: rp-bucket
+    bucketMultiPrefix: prj-
+
+seaweedfs:
+  install: false
+```
+
+3. **Only for `multi`: stop ReportPortal and copy inside the store.** In 26.0 `multi` has one bucket per project. 26.1 reads them as folders of the default bucket. Stop the services so nothing writes during the copy:
+
+```bash
+kubectl scale deployment <release>-reportportal-api <release>-reportportal-jobs <release>-reportportal-uat -n <namespace> --replicas=0
+kubectl scale statefulset <release>-reportportal-analyzer -n <namespace> --replicas=0
+```
+
+   Start a shell with the MinIO client (it works with any S3 API). Use `https` and the right port in the URL when the store needs them.
+
+```bash
+kubectl run mc -it --rm --restart=Never -n <namespace> \
+  --image=bitnamilegacy/minio-client:2025.7.21-debian-12-r2 \
+  --env="MC_HOST_store=https://<access-key>:<secret-key>@<endpoint>:<port>" \
+  --command -- sh
+```
+
+   Run these two commands in that shell. The first moves the plugins that already sit in `rp-bucket`. The second copies every other bucket into a folder of the same name. The old buckets stay as the rollback copy.
+
+```bash
+mc mirror --preserve --exclude "rp-bucket/*" store/rp-bucket store/rp-bucket/rp-bucket
+mc mirror --preserve --exclude "rp-bucket/*" store/ store/rp-bucket/
+```
+
+   If 26.0 used `single`, skip this step. The layout does not change.
+
+4. **Upgrade ReportPortal.** `helm upgrade` removes the `-uat` Deployment and restores the replicas of the other services.
+
+```bash
+helm upgrade <release> ./reportportal -n <namespace> -f values-26.1-s3-compatible.yaml
+```
+
+5. **Check.** Wait until the API pod is Ready. Confirm that an attachment from 26.0 opens, and that the connection test of an existing integration works. For `multi`, the salt must exist at `rp-bucket/prj-keystore/secret-integration-salt`: `mc stat store/rp-bucket/prj-keystore/secret-integration-salt`.
+
+## Safety and rollback
+
+This section covers Option A.
 
 - Back up PostgreSQL and the MinIO volume before step 3.
 - The copy only reads MinIO. The MinIO volume and its buckets stay untouched, so they are the rollback copy.
